@@ -313,12 +313,13 @@ test('Block 29 saves a written idea or a selected reminder preference',()=>{
 });
 
 test('Block 30 keeps optional own text and shows the pin note after the questions in both languages',()=>{
+ const definition=blocks.find(item=>item.id==='expected-event-reminder-v1');
  for(const [language,locale] of ['ru','en'].entries()){
-  const a=app();a.start();
+  const a=app({definition});a.start();
   if(locale==='en')a.languages[1].onclick();
   const select=value=>a.inputs.find(input=>input.value===value).onchange();
-  assert.match(a.element('#app').innerHTML,new RegExp(block.questions[0].otherLabel[language]));
-  assert.ok(!a.element('#app').innerHTML.includes(block.afterQuestions[language]));
+  assert.match(a.element('#app').innerHTML,new RegExp(definition.questions[0].otherLabel[language]));
+  assert.ok(!a.element('#app').innerHTML.includes(definition.afterQuestions[language]));
   select('yes');
   a.element('#note').oninput({target:{value:'Свой пример'}});
   assert.deepEqual(a.queued.at(-1).answers.anticipated_event,{values:['yes'],text:'Свой пример',skipped:false});
@@ -326,18 +327,18 @@ test('Block 30 keeps optional own text and shows the pin note after the question
   assert.deepEqual(a.queued.at(-1).answers.anticipated_event,{values:['other'],text:'Свой пример',skipped:false});
   a.element('#next').onclick();
   const lastQuestion=a.element('#app').innerHTML;
-  assert.ok(lastQuestion.includes(block.afterQuestions[language]));
+  assert.ok(lastQuestion.includes(definition.afterQuestions[language]));
   assert.ok(lastQuestion.indexOf('<aside class="note"')>lastQuestion.indexOf('</fieldset>'));
   assert.equal(a.element('#finish').disabled,true);
   select('hour');select('30min');
   assert.deepEqual(a.queued.at(-1).answers.event_notice,{values:['30min'],text:'',skipped:false});
   assert.equal(a.queued.at(-1).completed,false);
   a.element('#next').onclick();
-  assert.ok(a.element('#app').innerHTML.includes(block.afterQuestions[language]));
+  assert.ok(a.element('#app').innerHTML.includes(definition.afterQuestions[language]));
   assert.equal(a.element('#finish').disabled,false);
   a.element('#finish').onclick();
   assert.equal(a.queued.at(-1).completed,true);
-  assert.ok(a.element('#app').innerHTML.includes(block.afterQuestions[language]));
+  assert.ok(a.element('#app').innerHTML.includes(definition.afterQuestions[language]));
  }
 });
 
@@ -382,7 +383,8 @@ test('Synchronous pending notification during finish tolerates the still-visible
  for(const fromReview of [false,true]){
   const a=app();a.start();
   for(let i=0;i<block.questions.length;i++){
-   a.inputs.find(input=>input.value===block.questions[i].options[0][0]).onchange();
+   const input=a.inputs.find(input=>input.value==='unknown');
+   input.checked=true;input.onchange();
    if(i<block.questions.length-1||fromReview)a.element('#next').onclick();
   }
   assert.equal(a.querySelector('#finish-mark'),null);

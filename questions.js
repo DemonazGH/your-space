@@ -433,7 +433,7 @@ export const twentyNinthBlock = {
  ]}
  ]
 };
-export const block = {
+export const thirtiethBlock = {
  id:'expected-event-reminder-v1',version:1,requiresFinish:true,
  label:['Блок 30 · Событие, которого ты ждёшь','Set 30 · An event you are looking forward to'],
  title:['Событие,<br>которого ты ждёшь','An event you are<br>looking forward to'],
@@ -456,4 +456,51 @@ export const block = {
  ],
  afterQuestions:['Если хочешь, чат Compass можно закрепить вверху списка чатов Telegram, чтобы его было проще находить. На Android для этого можно нажать и удерживать чат в списке, затем выбрать значок закрепления 📌. Закреплённый чат останется наверху.','If you want, you can pin the Compass chat at the top of your Telegram chat list so it is easier to find. On Android, press and hold the chat in the list, then choose the pin icon 📌. The pinned chat will stay at the top.']
 };
-export const blocks = [firstBlock,secondBlock,thirdBlock,fourthBlock,fifthBlock,sixthBlock,seventhBlock,eighthBlock,ninthBlock,tenthBlock,eleventhBlock,twelfthBlock,thirteenthBlock,fourteenthBlock,fifteenthBlock,sixteenthBlock,seventeenthBlock,eighteenthBlock,nineteenthBlock,twentiethBlock,twentyFirstBlock,twentySecondBlock,twentyThirdBlock,twentyFourthBlock,twentyFifthBlock,twentySixthBlock,twentySeventhBlock,twentyEighthBlock,twentyNinthBlock,block];
+export const block = {
+ id:'school-canteen-v1',version:1,requiresFinish:true,
+ label:['Блок 31 · Еда в школьной столовой','Set 31 · Food in the school canteen'],
+ title:['Еда в школьной столовой','Food in the school canteen'],
+ intro:['Три вопроса про еду в школьной столовой и одна идея для дома. Любой вопрос можно пропустить.','Three questions about food in the school canteen and one idea for home. You can skip any question.'],
+ questions:[
+  {id:'canteen_meal',type:'single',
+   title:['Вспомни последний обед в школьной столовой. Что из того, что там давали, ты ел?','Think about your last lunch in the school canteen. What did you eat from what was on offer?'],
+   hint:['Можно написать название одного блюда или нескольких.','You can name one dish or a few.'],
+   customAnswerLabel:['Написать название блюда','Write the name of a dish'],
+   options:[
+    ['none','В тот раз ничего не ел','I didn’t eat anything that time'],
+    ['forgot','Не помню','I don’t remember']
+   ]},
+  {id:'canteen_reason',type:'multi',exclusiveOptions:['no_example'],
+   title:['Бывало, что в школьной столовой давали незнакомое блюдо и тебе не хотелось его пробовать? Если помнишь такой случай, что повлияло на решение?','Has the school canteen ever served an unfamiliar dish you didn’t feel like trying? If you remember a time, what influenced your decision?'],
+   hint:['Можно выбрать несколько причин.','You can choose more than one reason.'],
+   otherLabel:['Другая причина','Another reason'],
+   options:[
+    ['appearance','Как оно выглядело','How it looked'],
+    ['smell','Как оно пахло','How it smelled'],
+    ['expected_taste','Мне показалось, что оно будет неприятным на вкус','I thought I wouldn’t like the taste'],
+    ['mixed','Мне не понравилось, что всё перемешано','I didn’t like how everything was mixed together'],
+    ['ingredients','Я не знал, что в нём','I didn’t know what was in it'],
+    ['no_example','Не помню такого случая','I can’t remember a time like that']
+   ]},
+  {id:'canteen_next',type:'single',
+   title:['Если в школьной столовой снова будет незнакомое блюдо, что тебе было бы удобнее?','If the school canteen serves an unfamiliar dish again, what would suit you best?'],
+   customAnswerLabel:['Свой вариант','My own idea'],
+   options:[
+    ['ingredients','Сначала узнать, из чего оно','Find out what’s in it first'],
+    ['inside','Увидеть, как оно выглядит внутри','See what it looks like inside'],
+    ['small_piece','Взять маленький кусочек и попробовать','Try a small bite'],
+    ['decide','Решить на месте','Decide when I get there'],
+    ['not_now','Пока не хочется пробовать','I don’t feel like trying it for now']
+   ]},
+  {id:'home_tasting',type:'single',
+   title:['Хочешь как-нибудь дома попробовать маленький кусочек с закрытыми глазами, а потом посмотреть, что это было?','Would you like to try a small bite at home sometime with your eyes closed, then look to see what it was?'],
+   customAnswerLabel:['Свой вариант','My own idea'],
+   options:[
+    ['surprise','Да, интересно. Пусть блюдо будет сюрпризом.','Yes, I’m curious. Let the dish be a surprise.'],
+    ['shortlist','Да, если я сам выберу несколько вариантов, а вы выберете один из них.','Yes, if I pick a few options and you choose one of them.'],
+    ['look_first','Мне интереснее сначала посмотреть.','I’d rather look first.'],
+    ['not_now','Пока не хочется пробовать.','I don’t feel like trying it for now.']
+   ]}
+ ]
+};
+export const blocks = [firstBlock,secondBlock,thirdBlock,fourthBlock,fifthBlock,sixthBlock,seventhBlock,eighthBlock,ninthBlock,tenthBlock,eleventhBlock,twelfthBlock,thirteenthBlock,fourteenthBlock,fifteenthBlock,sixteenthBlock,seventeenthBlock,eighteenthBlock,nineteenthBlock,twentiethBlock,twentyFirstBlock,twentySecondBlock,twentyThirdBlock,twentyFourthBlock,twentyFifthBlock,twentySixthBlock,twentySeventhBlock,twentyEighthBlock,twentyNinthBlock,thirtiethBlock,block];

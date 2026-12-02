@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {block,blocks,sixteenthBlock,twentyEighthBlock,twentyNinthBlock} from '../questions.js';
 import {participantPath,parseParticipantRecord,reviewCandidate,legacyBaselineEntries} from '../scripts/review-answers.mjs';
+import {validate} from '../worker/index.js';
 
 const sessionId='11111111-1111-4111-8111-111111111111';
 const leisureBlock=blocks.find(definition=>definition.id==='leisure-activity-choice-v1');
@@ -58,13 +59,14 @@ test('Block 29 reports the displayed labels for a custom idea or no reminders',(
 });
 
 test('Block 30 review preserves optional event details and own text while mapping the displayed labels',()=>{
- const record=sample();
+ const definition=blocks.find(item=>item.id==='expected-event-reminder-v1');
+ const record=sample(definition);
  record.data.answers.anticipated_event={values:['yes'],text:'Мой пример события',skipped:false};
  record.data.answers.event_notice={values:['other'],text:'За два часа',skipped:false};
  const original=structuredClone(record.data),reviewed=reviewCandidate(record);
  assert.deepEqual(record.data,original);
  assert.equal(reviewed.answers.length,2);
- assert.equal(reviewed.answers[0].selected[0].label,block.questions[0].options.find(([id])=>id==='yes')[1]);
+ assert.equal(reviewed.answers[0].selected[0].label,definition.questions[0].options.find(([id])=>id==='yes')[1]);
  assert.equal(reviewed.answers[0].text,'Мой пример события');
  assert.deepEqual(reviewed.answers[1].selected,[{id:'other',label:'Свой вариант'}]);
  assert.equal(reviewed.answers[1].text,'За два часа');
@@ -72,6 +74,28 @@ test('Block 30 review preserves optional event details and own text while mappin
  assert.deepEqual(reviewCandidate(record).answers[1].selected,[]);
  record.data.answers.anticipated_event={values:[],text:'',skipped:true};
  assert.equal(reviewCandidate(record).answers[0].skipped,true);
+});
+
+test('School canteen answers survive Worker validation and private review, including a declined home tasting',()=>{
+ const definition=blocks.find(item=>item.id==='school-canteen-v1');
+ const record=sample(definition);
+ record.data.answers={
+  canteen_meal:{values:['other'],text:'Рис с овощами',skipped:false},
+  canteen_reason:{values:['appearance','smell'],text:'',skipped:false},
+  canteen_next:{values:['decide'],text:'',skipped:false},
+  home_tasting:{values:['not_now'],text:'',skipped:false}
+ };
+ const stored={...validate(record.data),mode:'participant'};
+ assert.deepEqual(stored.answers,record.data.answers);
+ const result=reviewCandidate({...record,data:stored});
+ assert.equal(result.answers[0].text,'Рис с овощами');
+ assert.deepEqual(result.answers[1].selected.map(choice=>choice.id),['appearance','smell']);
+ const tasting=definition.questions.find(question=>question.id==='home_tasting');
+ assert.deepEqual(result.answers[3].selected,[{id:'not_now',label:tasting.options.find(option=>option[0]==='not_now')[1]}]);
+
+ record.data.answers.canteen_reason.values=['appearance','no_example'];
+ assert.throws(()=>validate(record.data),/Exclusive choice/);
+ assert.throws(()=>reviewCandidate(record),/invalid_choices/);
 });
 
 test('Review parses several leisure interests or none alone and rejects contradictory saved combinations',()=>{

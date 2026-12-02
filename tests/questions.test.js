@@ -7,7 +7,7 @@ import {block as activeBlock,blocks,twentySeventhBlock,twentyEighthBlock,twentyN
 test('Second block has four bilingual questions and a distinct identity',()=>{assert.notEqual(second.id,block.id);assert.equal(second.questions.length,4);assert.equal(new Set(second.questions.map(q=>q.id)).size,4);for(const q of second.questions){assert.equal(q.title.length,2);for(const o of q.options){assert.equal(o.length,3);assert(o.every(x=>x.trim()));}}});
 test('Stable unique question IDs and equivalent bilingual choices',()=>{assert.equal(block.questions.length,6);assert.equal(new Set(block.questions.map(q=>q.id)).size,6);for(const q of block.questions){assert.equal(q.title.length,2);assert(q.title.every(x=>typeof x==='string'&&x.trim()));assert.equal(new Set(q.options.map(o=>o[0])).size,q.options.length);for(const o of q.options){assert.equal(o.length,3);assert(o.every(x=>typeof x==='string'&&x.trim()));assert(!['other','unknown','private'].includes(o[0]));}}});
 
-// Fingerprints of answer schemas from the published 29-block catalogue. Labels
+// Fingerprints of answer schemas from the published 30-block catalogue. Labels
 // may be improved, but saved question IDs, choice IDs, types and versions must stay valid.
 const historicalSchemas=[
  ['first-steps-v1','f0ca255be1cba1838ae6a761270128b94b878cea9e3b445a7383fb4c237dec56'],
@@ -38,17 +38,18 @@ const historicalSchemas=[
  ['plans-screen-preview-v1','b5f2d690a1d1304ec33cb90cd0bda0e83b1f76d0a0a8a58251ab8a9abc885e6a'],
  ['plans-entry-choice-v1','af11003abada3591d1262b89a086f7fc29527d81185fc9f47c1d4db81237ff98'],
  ['plans-first-use-v1','35475fd41c7990da1b899ac6a8eb6e873a172b61b7fa94931230de4859ce0f6d'],
- ['telegram-reminder-choice-v1','264ec3c7b28b1b6669785a27ba3b3cf03b3f10fdc17a43a821b9b71b4487ece3']
+ ['telegram-reminder-choice-v1','264ec3c7b28b1b6669785a27ba3b3cf03b3f10fdc17a43a821b9b71b4487ece3'],
+ ['expected-event-reminder-v1','39359ae75b9a9a84adc5b732ce28b0424ab1e1afb878f76c9b8816f61166ffe3']
 ];
 function schemaDigest(definition){
  const schema={id:definition.id,version:definition.version,requiresFinish:definition.requiresFinish===true,questions:definition.questions.map(q=>({id:q.id,type:q.type,options:q.options.map(o=>o[0]),...(q.exclusiveOptions?{exclusiveOptions:q.exclusiveOptions}:{})}))};
  return createHash('sha256').update(JSON.stringify(schema)).digest('hex');
 }
 
-test('The 30-block catalogue preserves all 29 published answer schemas and unique identities',()=>{
- assert.equal(blocks.length,30);
- assert.deepEqual(blocks.map(b=>b.id),[...historicalSchemas.map(([id])=>id),'expected-event-reminder-v1']);
- assert.equal(new Set(blocks.map(b=>b.id)).size,30);assert.equal(blocks.at(-1),activeBlock);
+test('The 31-block catalogue preserves all 30 published answer schemas and unique identities',()=>{
+ assert.equal(blocks.length,31);
+ assert.deepEqual(blocks.map(b=>b.id),[...historicalSchemas.map(([id])=>id),'school-canteen-v1']);
+ assert.equal(new Set(blocks.map(b=>b.id)).size,31);assert.equal(blocks.at(-1),activeBlock);
  for(const [id,digest] of historicalSchemas){assert.equal(schemaDigest(blocks.find(b=>b.id===id)),digest,`Published answer schema changed: ${id}`);}
 });
 
@@ -174,7 +175,7 @@ test('Block 29 offers one reminder preference with a bilingual custom option and
  assert.equal(twentyNinthBlock.version,1);
  assert.equal(twentyNinthBlock.requiresFinish,true);
  assert.equal(twentyNinthBlock.announceAt,'2026-11-16T04:15:00.000Z');
- assert.equal(blocks.at(-2),twentyNinthBlock);
+ assert.equal(blocks.find(definition=>definition.id==='telegram-reminder-choice-v1'),twentyNinthBlock);
  assert.equal(twentyNinthBlock.questions.length,1);
  const [question]=twentyNinthBlock.questions;
  assert.equal(question.id,'reminder_choice');
@@ -184,13 +185,14 @@ test('Block 29 offers one reminder preference with a bilingual custom option and
 });
 
 test('Block 30 asks about an event and reminder lead time without requiring free text',()=>{
- assert.equal(activeBlock.id,'expected-event-reminder-v1');assert.equal(activeBlock.version,1);assert.equal(activeBlock.requiresFinish,true);
- assert.equal(activeBlock.announceAt,undefined);
- assert.deepEqual(activeBlock.questions.map(question=>[question.id,question.type,question.options.map(option=>option[0])]),[
+ const eventBlock=blocks.find(definition=>definition.id==='expected-event-reminder-v1');
+ assert.equal(eventBlock.version,1);assert.equal(eventBlock.requiresFinish,true);
+ assert.equal(eventBlock.announceAt,undefined);
+ assert.deepEqual(eventBlock.questions.map(question=>[question.id,question.type,question.options.map(option=>option[0])]),[
   ['anticipated_event','single',['yes','several','none','not_now']],
   ['event_notice','single',['10min','30min','hour','day','unsure','not_needed']]
  ]);
- for(const question of activeBlock.questions){
+ for(const question of eventBlock.questions){
   assert.deepEqual(question.otherLabel,['Свой вариант','My own idea']);assert.equal(question.customAnswerLabel,undefined);
   assert.equal(questionAnswered(question,{values:[question.options[0][0]],text:'',skipped:false}),true);
   assert.equal(questionAnswered(question,{values:['other'],text:'',skipped:false}),true);
@@ -200,10 +202,32 @@ test('Block 30 asks about an event and reminder lead time without requiring free
 });
 
 test('Block 30 keeps the optional pin tip outside the answers and does not recount private replies',()=>{
- assert.equal(activeBlock.afterQuestions.length,2);assert.ok(activeBlock.afterQuestions.every(value=>typeof value==='string'&&value.trim()));
- assert.equal(activeBlock.afterQuestions[0],'Если хочешь, чат Compass можно закрепить вверху списка чатов Telegram, чтобы его было проще находить. На Android для этого можно нажать и удерживать чат в списке, затем выбрать значок закрепления 📌. Закреплённый чат останется наверху.');
- assert.ok(!activeBlock.questions.some(question=>/закреп|Android|pin icon/i.test(JSON.stringify(question))));
- assert.equal(activeBlock.questions[0].title[0],'Есть ли сейчас событие, которого ты ждёшь и о котором хотел бы получить напоминание?');
- assert.equal(activeBlock.questions[1].title[0],'За сколько времени до события тебе было бы удобно получить напоминание?');
+ const eventBlock=blocks.find(definition=>definition.id==='expected-event-reminder-v1');
+ assert.equal(eventBlock.afterQuestions.length,2);assert.ok(eventBlock.afterQuestions.every(value=>typeof value==='string'&&value.trim()));
+ assert.equal(eventBlock.afterQuestions[0],'Если хочешь, чат Compass можно закрепить вверху списка чатов Telegram, чтобы его было проще находить. На Android для этого можно нажать и удерживать чат в списке, затем выбрать значок закрепления 📌. Закреплённый чат останется наверху.');
+ assert.ok(!eventBlock.questions.some(question=>/закреп|Android|pin icon/i.test(JSON.stringify(question))));
+ assert.equal(eventBlock.questions[0].title[0],'Есть ли сейчас событие, которого ты ждёшь и о котором хотел бы получить напоминание?');
+ assert.equal(eventBlock.questions[1].title[0],'За сколько времени до события тебе было бы удобно получить напоминание?');
+});
+
+test('Block 31 covers a school meal, multiple reasons, a next step and an optional home tasting',()=>{
+ assert.equal(activeBlock.id,'school-canteen-v1');
+ assert.equal(activeBlock.version,1);
+ assert.equal(activeBlock.requiresFinish,true);
+ assert.deepEqual(activeBlock.questions.map(question=>[question.id,question.type,question.options.map(option=>option[0])]),[
+  ['canteen_meal','single',['none','forgot']],
+  ['canteen_reason','multi',['appearance','smell','expected_taste','mixed','ingredients','no_example']],
+  ['canteen_next','single',['ingredients','inside','small_piece','decide','not_now']],
+  ['home_tasting','single',['surprise','shortlist','look_first','not_now']]
+ ]);
+ const [meal,reason,next,tasting]=activeBlock.questions;
+ assert.deepEqual(reason.exclusiveOptions,['no_example']);
+ for(const question of [meal,next,tasting]){
+  assert.equal(question.customAnswerLabel.length,2);
+  assert.ok(question.customAnswerLabel.every(label=>label.trim()));
+  assert.equal(questionAnswered(question,{values:['other'],text:'',skipped:false}),false);
+  assert.equal(questionAnswered(question,{values:['other'],text:'Свой ответ',skipped:false}),true);
+  assert.equal(questionAnswered(question,{values:[],text:'',skipped:true}),true);
+ }
 });
 
