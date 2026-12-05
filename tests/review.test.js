@@ -201,3 +201,22 @@ test('Baseline never consumes block 17 or future blocks and ignores unfinished l
  const future={...block,id:'future-set-v1'};const futureRecord=sample(future);
  assert.deepEqual(legacyBaselineEntries([old,current,futureRecord],[...blocks,future]),{[old.path]:old.sha});
 });
+
+test('Games block answers keep written game names through Worker validation and private review',()=>{
+ const definition=blocks.find(item=>item.id==='games-in-detail-v1');
+ const record=sample(definition);
+ record.data.answers={
+  games_now:{values:['roblox','other'],text:'Doors',skipped:false},
+  game_actions:{values:['settings','build'],text:'Roblox Studio',skipped:false},
+  game_sources:{values:['unknown'],text:'',skipped:false},
+  probe_choice:{values:[],text:'',skipped:true}
+ };
+ const stored={...validate(record.data),mode:'participant'};
+ assert.deepEqual(stored.answers,record.data.answers);
+ const result=reviewCandidate({...record,data:stored});
+ assert.equal(result.answers[0].text,'Doors');
+ assert.deepEqual(result.answers[1].selected.map(choice=>choice.id),['settings','build']);
+ assert.equal(result.answers[3].skipped,true);
+ record.data.answers.game_actions.values=['settings','just_play'];
+ assert.throws(()=>validate(record.data),/Exclusive choice/);
+});

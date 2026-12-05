@@ -456,7 +456,7 @@ export const thirtiethBlock = {
  ],
  afterQuestions:['Если хочешь, чат Compass можно закрепить вверху списка чатов Telegram, чтобы его было проще находить. На Android для этого можно нажать и удерживать чат в списке, затем выбрать значок закрепления 📌. Закреплённый чат останется наверху.','If you want, you can pin the Compass chat at the top of your Telegram chat list so it is easier to find. On Android, press and hold the chat in the list, then choose the pin icon 📌. The pinned chat will stay at the top.']
 };
-export const block = {
+export const thirtyFirstBlock = {
  id:'school-canteen-v1',version:1,requiresFinish:true,
  label:['Блок 31 · Еда в школьной столовой','Set 31 · Food in the school canteen'],
  title:['Еда в школьной столовой','Food in the school canteen'],
@@ -503,4 +503,66 @@ export const block = {
    ]}
  ]
 };
-export const blocks = [firstBlock,secondBlock,thirdBlock,fourthBlock,fifthBlock,sixthBlock,seventhBlock,eighthBlock,ninthBlock,tenthBlock,eleventhBlock,twelfthBlock,thirteenthBlock,fourteenthBlock,fifteenthBlock,sixteenthBlock,seventeenthBlock,eighteenthBlock,nineteenthBlock,twentiethBlock,twentyFirstBlock,twentySecondBlock,twentyThirdBlock,twentyFourthBlock,twentyFifthBlock,twentySixthBlock,twentySeventhBlock,twentyEighthBlock,twentyNinthBlock,thirtiethBlock,block];
+export const block = {
+ id:'games-in-detail-v1',version:1,requiresFinish:true,
+ label:['Блок 32 · Твои игры','Set 32 · Your games'],
+ title:['Твои игры','Your games'],
+ intro:['Четыре коротких вопроса про игры: во что ты играешь и что в них делаешь. Можно выбирать из списка, писать своё или пропускать.','Four short questions about games: what you play and what you do in them. You can pick from a list, write your own answer or skip.'],
+ questions:[
+  {id:'games_now',type:'multi',exclusiveOptions:['rarely'],
+   title:['В какие игры ты сейчас играешь чаще всего?','Which games do you play most these days?'],
+   hint:['Можно выбрать несколько. Если твоей игры нет в списке, выбери «Другая игра» и напиши название.','You can choose more than one. If your game is not on the list, choose “Another game” and write its name.'],
+   otherLabel:['Другая игра','Another game'],
+   options:[
+    ['roblox','Roblox','Roblox'],
+    ['minecraft','Minecraft','Minecraft'],
+    ['brawl_stars','Brawl Stars','Brawl Stars'],
+    ['standoff','Standoff 2','Standoff 2'],
+    ['cs2','Counter-Strike 2','Counter-Strike 2'],
+    ['fortnite','Fortnite','Fortnite'],
+    ['genshin','Genshin Impact','Genshin Impact'],
+    ['gta','GTA','GTA'],
+    ['rarely','Сейчас почти не играю','I hardly play at the moment']
+   ]},
+  {id:'game_actions',type:'multi',exclusiveOptions:['just_play'],
+   title:['Что из этого ты делаешь в играх или вокруг них?','Which of these do you do in or around games?'],
+   hint:['Можно выбрать несколько. Если хочешь, напиши, в какой игре это было.','You can choose more than one. If you like, write which game it was.'],
+   otherLabel:['Другое дело','Something else'],
+   options:[
+    ['settings','Меняю настройки: графику, управление, звук','Change settings: graphics, controls, sound'],
+    ['fix','Разбираюсь, почему игра тормозит, вылетает или не запускается','Work out why a game lags, crashes or will not start'],
+    ['mods','Ставлю моды, скины, текстуры или плагины','Install mods, skins, textures or plugins'],
+    ['build','Строю или делаю своё в редакторе: Roblox Studio, творческий режим, карты','Build or make my own things in an editor: Roblox Studio, creative mode, maps'],
+    ['compare','Сравниваю персонажей, оружие или сборки, чтобы выбрать лучшее','Compare characters, weapons or builds to pick the best'],
+    ['guides','Смотрю гайды или читаю, как пройти сложное место','Watch guides or read how to get past a hard part'],
+    ['help','Объясняю или помогаю другим игрокам','Explain things to or help other players'],
+    ['servers','Настраиваю сервер, бота или канал в Discord','Set up a server, a bot or a Discord channel'],
+    ['just_play','Просто играю, ничего из этого','I just play, none of these']
+   ]},
+  {id:'game_sources',type:'multi',exclusiveOptions:['nowhere'],
+   title:['Где ты чаще узнаёшь новое про свои игры?','Where do you usually find out new things about your games?'],
+   hint:['Если хочешь, напиши название канала, автора или сервера. Это необязательно.','If you like, write the name of a channel, creator or server. This is optional.'],
+   otherLabel:['Другое место','Somewhere else'],
+   options:[
+    ['youtube','YouTube','YouTube'],
+    ['tiktok','TikTok или Shorts','TikTok or Shorts'],
+    ['discord','Discord-серверы','Discord servers'],
+    ['telegram','Telegram-каналы','Telegram channels'],
+    ['wiki','Вики, форумы или сайты','Wikis, forums or websites'],
+    ['friends','От друзей','From friends'],
+    ['nowhere','Нигде специально не ищу','I do not look anywhere in particular']
+   ]},
+  {id:'probe_choice',type:'single',
+   title:['Какое из этих коротких заданий, минут на 15, ты бы попробовал?','Which of these short tasks, about 15 minutes long, would you try?'],
+   hint:['Это только выбор, делать сейчас не нужно. К каждому заданию будет пример и первый шаг.','Just choose. You do not have to do it now. Each task would come with an example and a first step.'],
+   otherLabel:['Своё задание','My own idea'],
+   options:[
+    ['fix_settings','Найти и исправить подстроенную неполадку в настройках','Find and fix a planted problem in some settings'],
+    ['test_game','Поиграть в маленькую игру и найти в ней ошибки','Play a small game and find bugs in it'],
+    ['studio_change','Изменить одну вещь в готовом шаблоне Roblox Studio','Change one thing in a ready-made Roblox Studio template'],
+    ['compare_advise','Сравнить две вещи и выбрать, что посоветовать другу','Compare two things and choose what to recommend to a friend'],
+    ['none_now','Пока ничего из этого','None of these for now']
+   ]}
+ ]
+};
+export const blocks = [firstBlock,secondBlock,thirdBlock,fourthBlock,fifthBlock,sixthBlock,seventhBlock,eighthBlock,ninthBlock,tenthBlock,eleventhBlock,twelfthBlock,thirteenthBlock,fourteenthBlock,fifteenthBlock,sixteenthBlock,seventeenthBlock,eighteenthBlock,nineteenthBlock,twentiethBlock,twentyFirstBlock,twentySecondBlock,twentyThirdBlock,twentyFourthBlock,twentyFifthBlock,twentySixthBlock,twentySeventhBlock,twentyEighthBlock,twentyNinthBlock,thirtiethBlock,thirtyFirstBlock,block];
