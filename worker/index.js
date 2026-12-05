@@ -2,6 +2,7 @@ import {notifyBlock,thankCompletedBlock,allQuestionsHandled} from './notificatio
 import {handleTelegram,matches} from './telegram.js';
 import {handlePlans} from './plans.js';
 import {runPersonalReminders} from './personal-reminders.js';
+import {validateProbe} from './probes.js';
 import {block,blocks} from '../questions.js';
 
 export async function tokenHash(value) {
@@ -72,7 +73,8 @@ export default {
     headers['Access-Control-Allow-Methods']='POST, OPTIONS';headers['Access-Control-Allow-Headers']='Authorization, Content-Type';headers['Access-Control-Max-Age']='600';
     return new Response(null,{status:204,headers});
   }
-  if(new URL(request.url).pathname!=='/answers'||request.method!=='POST')return reply(404,{error:'not_found'});
+  const probe=pathname==='/probes';
+  if((pathname!=='/answers'&&!probe)||request.method!=='POST')return reply(404,{error:'not_found'});
   if(!env.GITHUB_TOKEN)return reply(503,{error:'not_configured'});
   const auth=request.headers.get('Authorization')||'';
   if(!/^Bearer [a-f0-9]{64}$/.test(auth))return reply(401,{error:'unauthorized'});
@@ -81,18 +83,18 @@ export default {
   if(!mode)return reply(401,{error:'unauthorized'});
   if(env.SAVE_LIMITER&&!(await env.SAVE_LIMITER.limit({key:mode})).success)return reply(429,{error:'retry_later'});
   if(!request.headers.get('Content-Type')?.startsWith('application/json'))return reply(415,{error:'json_required'});
-  let data;try{const raw=await request.text();if(raw.length>20000)return reply(413,{error:'too_large'});data=validate(JSON.parse(raw));}catch{return reply(400,{error:'invalid_answers'});}
-  const path=`${mode}/${data.sessionId}/${data.blockId}.json`;
+  let data;try{const raw=await request.text();if(raw.length>20000)return reply(413,{error:'too_large'});data=(probe?validateProbe:validate)(JSON.parse(raw));}catch{return reply(400,{error:'invalid_answers'});}
+  const path=probe?`probes/${mode}/${data.sessionId}/${data.probeId}.json`:`${mode}/${data.sessionId}/${data.blockId}.json`;
   const url=`https://api.github.com/repos/${env.DATA_REPO}/contents/${path}`;
   const ghHeaders={'Authorization':`Bearer ${env.GITHUB_TOKEN}`,'Accept':'application/vnd.github+json','User-Agent':'personal-guide-api','X-GitHub-Api-Version':'2022-11-28'};
   try {
     const previous=await fetch(url,{headers:ghHeaders});let sha;
-    if(previous.ok){const file=await previous.json();sha=file.sha;const saved=JSON.parse(decode64(file.content));if(saved.revision>=data.revision){await completionThanks(env,{...saved,mode},ctx);return reply(200,{saved:true,revision:saved.revision,mode});}}
+    if(previous.ok){const file=await previous.json();sha=file.sha;const saved=JSON.parse(decode64(file.content));if(saved.revision>=data.revision){if(!probe)await completionThanks(env,{...saved,mode},ctx);return reply(200,{saved:true,revision:saved.revision,mode});}}
     else if(previous.status!==404)return reply(502,{error:'storage_unavailable'});
     const savedAt=new Date().toISOString();
-    const result=await fetch(url,{method:'PUT',headers:{...ghHeaders,'Content-Type':'application/json'},body:JSON.stringify({message:`Save ${mode} response`,content:base64(JSON.stringify({...data,mode,savedAt},null,2)),...(sha?{sha}:{})})});
+    const result=await fetch(url,{method:'PUT',headers:{...ghHeaders,'Content-Type':'application/json'},body:JSON.stringify({message:probe?`Save ${mode} probe`:`Save ${mode} response`,content:base64(JSON.stringify({...data,mode,savedAt},null,2)),...(sha?{sha}:{})})});
     if(!result.ok)return reply(result.status===409||result.status===422?409:502,{error:'save_failed'});
-    await completionThanks(env,{...data,mode,savedAt},ctx);
+    if(!probe)await completionThanks(env,{...data,mode,savedAt},ctx);
     return reply(200,{saved:true,revision:data.revision,mode,savedAt});
   }catch{return reply(502,{error:'storage_unavailable'});}
  }

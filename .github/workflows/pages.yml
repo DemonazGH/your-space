@@ -33,10 +33,11 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/*.test.js
-      - run: mkdir -p public/plans public/recipe
+      - run: mkdir -p public/plans public/recipe public/probe
       - run: cp index.html app.js cloud.js questions.js style.css public/
       - run: cp plans/index.html plans/app.js plans/style.css public/plans/
       - run: cp recipe/index.html recipe/app.js recipe/style.css public/recipe/
+      - run: cp probe/index.html probe/app.js probe/game.js probe/style.css public/probe/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
